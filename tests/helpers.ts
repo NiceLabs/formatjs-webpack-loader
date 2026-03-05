@@ -1,5 +1,5 @@
 import { MessageFormatElement } from '@formatjs/icu-messageformat-parser'
-import { printAST } from '@formatjs/icu-messageformat-parser/printer'
+import { printAST } from '@formatjs/icu-messageformat-parser/printer.js'
 import { createFsFromVolume, IFs, Volume } from 'memfs'
 import Module from 'node:module'
 import * as path from 'node:path'
@@ -53,6 +53,8 @@ export class WebpackCompiler {
 export function execute<T>(codeblock: string): T {
   const module = new Module('example.js', globalThis.module)
   module.filename = module.id
-  module['_compile'](codeblock, module.id)
+  if ('_compile' in module && typeof module._compile === 'function') {
+    module._compile(codeblock, module.id)
+  }
   return module.exports
 }
